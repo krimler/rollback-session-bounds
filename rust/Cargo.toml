@@ -1,0 +1,8 @@
+[package]
+name = "rpaxos"
+version = "0.1.0"
+edition = "2021"
+description = "R-Paxos: Tight metadata bounds for session guarantees under rollback"
+license = "MIT"
+
+[dependencies]

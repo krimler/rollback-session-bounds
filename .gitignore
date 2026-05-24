@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.pytest_cache/
+rust/target/
+node_modules/
+python/plots/
+python/results/
+.DS_Store

@@ -1,0 +1,12 @@
+{
+  "name": "rpaxos",
+  "version": "0.1.0",
+  "description": "R-Paxos: Tight metadata bounds for session guarantees under rollback",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "keywords": ["distributed-systems", "session-guarantees", "rollback", "paxos"],
+  "license": "MIT"
+}
