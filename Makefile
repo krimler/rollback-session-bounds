@@ -26,10 +26,11 @@ test-node:
 
 experiments: python/plots
 	@echo "=== Running all experiments ==="
-	cd python && python experiments/exp1_metadata_budget.py
-	cd python && python experiments/exp2_rollback_disruption.py
-	cd python && python experiments/exp3_throughput_curve.py
-	cd python && python experiments/exp4_fingerprint_tradeoff.py
+	cd python && python3 experiments/exp1_metadata_budget.py
+	cd python && python3 experiments/exp2_rollback_disruption.py
+	cd python && python3 experiments/exp3_throughput_curve.py
+	cd python && python3 experiments/exp4_fingerprint_tradeoff.py
+	cd python && python3 experiments/exp5_latency_impact.py
 	@echo ""
 	@echo "Done. Plots in python/plots/"
 

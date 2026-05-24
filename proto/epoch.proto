@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package rpaxos;
+
+option go_package = "github.com/krimler/rollback-session-bounds/proto";
+
+// EpochTag is the metadata attached to every response.
+// Total size: 2-4 bytes depending on k and R values.
+message EpochTag {
+  uint32 rollback_counter = 1;  // how many rollbacks have happened
+  uint32 target_id = 2;        // which checkpoint was the rollback target
+}
+
+// Request carries the client's cached epoch tag.
+message EpochRequest {
+  EpochTag cached_epoch = 1;
+}
+
+// Response includes the current epoch tag.
+// If result is STALE_EPOCH, the client should update and retry.
+message EpochResponse {
+  enum Result {
+    SUCCESS = 0;
+    STALE_EPOCH = 1;
+  }
+  Result result = 1;
+  EpochTag current_epoch = 2;
+}
+
+// For HTTP transport, use these headers instead of wrapping in protobuf:
+//
+//   Request header:  X-Epoch: <rollback_counter>.<target_id>
+//   Response header: X-Epoch: <rollback_counter>.<target_id>
+//   Rejection:       HTTP 409 + X-Epoch header with current epoch
+//
+// Examples:
+//   X-Epoch: 0.0       (initial, no rollback has happened)
+//   X-Epoch: 3.7       (3rd rollback, targeted checkpoint 7)
+//
+// Client parses X-Epoch from every response. On 409, updates its
+// cached epoch from the response header and retries once.

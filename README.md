@@ -44,11 +44,14 @@ python/
   rpaxos/        - the protocol library
   simulator/     - event-driven cluster simulation
   validator/     - checks operation logs for guarantee violations
-  experiments/   - 4 experiments, outputs to plots/
+  experiments/   - 5 experiments, outputs to plots/
   tests/         - 73 tests
 go/rpaxos/       - Go implementation (13 tests)
 rust/src/        - Rust implementation (19 tests)
 node/            - Node.js implementation (17 tests)
+examples/        - integration examples (FastAPI, gRPC, Express)
+proto/           - protobuf wire format
+docs/            - operations guide, real-systems comparison
 ```
 
 ## Usage
@@ -106,8 +109,52 @@ Run with `make experiments` or individually:
 2. **Rollback disruption**: How many requests fail when a rollback fires?
 3. **Throughput curve**: At what rollback rate does performance degrade?
 4. **Fingerprint tradeoff**: Can smaller probabilistic tags save bandwidth?
+5. **Latency impact**: What is the p50/p99/p99.9 cost across LAN, cross-AZ, cross-region?
 
 Results go into `python/plots/`.
+
+## Integration examples
+
+Working server examples that show exactly where the epoch tag goes on the wire:
+
+- `examples/python_http_middleware.py` - FastAPI middleware using `X-Epoch` header
+- `examples/go_grpc_interceptor.go` - gRPC server/client interceptors using metadata
+- `examples/node_express_middleware.js` - Express middleware using `X-Epoch` header
+
+Each example runs standalone. The HTTP convention:
+```
+Request header:   X-Epoch: 3.7
+Response header:  X-Epoch: 3.7
+On stale epoch:   HTTP 409 + X-Epoch with current value
+```
+
+The protobuf definition is in `proto/epoch.proto`.
+
+## Wire format
+
+Two options depending on your transport:
+
+**HTTP header** (simplest): `X-Epoch: <rc>.<tid>`. Two integers separated by a dot. Parse from every response. On 409, update your cached value and retry.
+
+**Protobuf field**: Add `uint32 epoch_rc` and `uint32 epoch_tid` to your response message. See `proto/epoch.proto`.
+
+Total on-wire cost: 2-4 bytes depending on your k and R values.
+
+## Operations
+
+See `docs/operations.md` for:
+- How to pick k (number of checkpoints)
+- How to pick R (rollback budget)
+- Deployment checklist
+- What to monitor
+
+Short version: k=16, R=256, 2 bytes per response, one extra RTT per client per rollback.
+
+## How this maps to etcd, ZooKeeper, CockroachDB
+
+See `docs/real-systems.md`.
+
+Every system handles leader election. None of them handle rollback to a prior state. That is the gap this fills.
 
 ## License
 
