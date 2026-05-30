@@ -118,6 +118,7 @@ Results go into `python/plots/`.
 Working server examples that show exactly where the epoch tag goes on the wire:
 
 - `examples/python_http_middleware.py` - FastAPI middleware using `X-Epoch` header
+- `examples/fastapi_epoch_propagation.py` - FastAPI gateway that validates and propagates `X-Epoch` to downstream services
 - `examples/go_grpc_interceptor.go` - gRPC server/client interceptors using metadata
 - `examples/node_express_middleware.js` - Express middleware using `X-Epoch` header
 
